@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Sales Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    display:flex;
+    min-height:100vh;
+    background:#0b1220;
+    color:#e2e8f0;
+    overflow-y:auto;
+}
+
+.sidebar{
+    width:220px;
+    background:#020617;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    border-right:1px solid #1e293b;
+    position:sticky;
+    top:0;
+    height:100vh;
+    box-sizing:border-box;
+}
+
+.sidebar h3{color:#60a5fa;}
+
+.sidebar a{
+    color:#94a3b8;
+    margin:10px 0;
+    text-decoration:none;
+    transition:0.3s;
+}
+
+.sidebar a:hover{
+    color:#60a5fa;
+    transform:translateX(4px);
+}
+
+.sidebar-middle{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+#sidebarChart{
+    height:180px !important;
+}
+
+.main{
+    flex:1;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    overflow-y:auto;
+    box-sizing:border-box;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
+
+.header h2{color:#60a5fa;}
+
+.btn{
+    padding:8px 14px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-size:13px;
+    transition:0.3s;
+}
+
+.btn-primary{
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    color:white;
+}
+
+.btn-success{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+}
+
+.btn-danger{
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+    color:white;
+}
+
+.kpi-row{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:12px;
+}
+
+.kpi{
+    background:#111827;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid #1f2937;
+    text-align:center;
+}
+
+.kpi h4{color:#9ca3af;}
+.kpi h2{color:#60a5fa;}
+
+.grid{
+    display:grid;
+    grid-template-columns:3fr 1fr;
+    gap:12px;
+    align-items:start;
+}
+
+.big-card,
+.small-card{
+    background:#111827;
+    border-radius:12px;
+    border:1px solid #1f2937;
+}
+
+.big-card{
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.small-card{
+    padding:10px;
+}
+
+.right{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-height:75vh;
+    overflow-y:auto;
+}
+
+input{
+    width:100%;
+    padding:8px;
+    margin:4px 0;
+    border-radius:6px;
+    border:1px solid #1e293b;
+    background:#020617;
+    color:white;
+    box-sizing:border-box;
+}
+
+table{
+    width:100%;
+    font-size:12px;
+    border-collapse:collapse;
+}
+
+th{
+    color:#60a5fa;
+    padding:6px;
+}
+
+td{
+    padding:6px;
+    text-align:center;
+    border-bottom:1px solid #1f2937;
+}
+
+#lineChart,
+#barChart{
+    width:100% !important;
+    max-height:180px !important;
+}
+
+@media (max-width: 900px){
+    body{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+        height:auto;
+        position:static;
+    }
+
+    .kpi-row,
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .right{
+        max-height:none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h3>Sales AI</h3>
+<a href="#">Dashboard</a>
+<a href="/logout">Logout</a>
+
+<div class="sidebar-middle">
+<h4 style="color:#94a3b8;">Country Sales</h4>
+<canvas id="sidebarChart"></canvas>
+</div>
+</div>
+
+<div class="main">
+
+<div class="header">
+<h2>AI Sales Dashboard</h2>
+<a href="/clear_data"><button class="btn btn-danger" type="button">Clear Data</button></a>
+</div>
+
+<div class="kpi-row">
+<div class="kpi"><h4>Revenue</h4><h2>Rs {{ revenue }}</h2></div>
+<div class="kpi"><h4>Profit</h4><h2>Rs {{ profit }}</h2></div>
+<div class="kpi"><h4>Sales</h4><h2>{{ total_sales }}</h2></div>
+<div class="kpi"><h4>Products</h4><h2>{{ products }}</h2></div>
+<div class="kpi"><h4>Prediction</h4><h2>{{ prediction if prediction is not none else "-" }}</h2></div>
+</div>
+
+<div class="grid">
+<div class="big-card">
+<h4>Sales Trend</h4>
+<canvas id="lineChart"></canvas>
+
+<h4>Product Performance</h4>
+<canvas id="barChart"></canvas>
+</div>
+
+<div class="right">
+<div class="small-card">
+<h4>Add Sales</h4>
+<form action="/add_sales" method="post">
+<input name="product" placeholder="Product" required>
+<input name="quantity" type="number" min="1" placeholder="Qty" required>
+<input name="price" type="number" min="0" step="0.01" placeholder="Price" required>
+<input name="cost" type="number" min="0" step="0.01" placeholder="Cost" required>
+<input name="country" placeholder="Country" required>
+<button class="btn btn-primary" type="submit">Add Sales</button>
+</form>
+</div>
+
+<div class="small-card">
+<h4>Predict</h4>
+<form action="/predict" method="post">
+<input name="day" type="number" min="1" max="31" placeholder="Day" required>
+<input name="month" type="number" min="1" max="12" placeholder="Month" required>
+<input name="year" type="number" min="2000" placeholder="Year" required>
+<input name="quantity" type="number" min="1" placeholder="Qty" required>
+<input name="price" type="number" min="0" step="0.01" placeholder="Price" required>
+<button class="btn btn-primary" type="submit">Predict</button>
+</form>
+</div>
+
+<div class="small-card">
+<h4>Recent Sales</h4>
+<table>
+<tr><th>Product</th><th>Qty</th><th>Price</th><th>Country</th></tr>
+{% for s in recent_sales %}
+<tr>
+<td>{{ s.product }}</td>
+<td>{{ s.quantity }}</td>
+<td>{{ s.price }}</td>
+<td>{{ s.country }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<a href="/export_csv">
+<button class="btn btn-success" type="button">Export CSV</button>
+</a>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+const labels = {{ product_labels|tojson }};
+const values = {{ product_values|tojson }};
+const cLabels = {{ country_labels|tojson }};
+const cValues = {{ country_values|tojson }};
+
+new Chart(document.getElementById("lineChart"), {
+    type: "line",
+    data: {
+        labels: labels,
+        datasets: [{
+            data: values,
+            borderColor: "#60a5fa",
+            backgroundColor: "rgba(96,165,250,0.2)",
+            fill: true,
+            tension: 0.4
+        }]
+    }
+});
+
+new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            data: values,
+            backgroundColor: "#3b82f6"
+        }]
+    }
+});
+
+new Chart(document.getElementById("sidebarChart"), {
+    type: "doughnut",
+    data: {
+        labels: cLabels,
+        datasets: [{
+            data: cValues,
+            backgroundColor: ["#60a5fa", "#22c55e", "#f59e0b", "#ef4444"]
+        }]
+    }
+});
+</script>
+
+</body>
+</html>

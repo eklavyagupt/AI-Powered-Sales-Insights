@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#020617,#0b1220);
+    font-family:'Segoe UI',sans-serif;
+    color:white;
+}
+
+.card{
+    background:#111827;
+    padding:35px;
+    border-radius:16px;
+    width:320px;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,0.6);
+    animation:fadeIn 0.8s ease;
+}
+
+.card h2{
+    margin-bottom:20px;
+    color:#60a5fa;
+}
+
+.alert{
+    padding:10px 12px;
+    border-radius:8px;
+    margin-bottom:14px;
+    font-size:14px;
+}
+
+.alert-error{
+    background:#451a1a;
+    color:#fecaca;
+    border:1px solid #7f1d1d;
+}
+
+.alert-success{
+    background:#052e16;
+    color:#bbf7d0;
+    border:1px solid #166534;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #1e293b;
+    background:#020617;
+    color:white;
+    outline:none;
+    transition:0.3s;
+    box-sizing:border-box;
+}
+
+input:focus{
+    border-color:#3b82f6;
+    box-shadow:0 0 8px rgba(59,130,246,0.5);
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 20px rgba(59,130,246,0.4);
+}
+
+a{
+    display:block;
+    margin-top:15px;
+    color:#94a3b8;
+    text-decoration:none;
+    transition:0.3s;
+}
+
+a:hover{
+    color:#60a5fa;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Login</h2>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+
+<form action="/login" method="post">
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <button type="submit">Login</button>
+</form>
+
+<a href="/register_page">Create Account</a>
+</div>
+
+</body>
+</html>
